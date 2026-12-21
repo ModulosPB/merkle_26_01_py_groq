@@ -1,0 +1,83 @@
+# Kit del alumno: API REST + PostgreSQL en tu ordenador (variante Groq).
+# Arranca con:   docker compose up -d
+# Lo único que necesitas es el fichero .env con tu GROQ_API_KEY (ver README.md).
+
+name: procesamientoia_groq_kit
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: procesamientoia
+      POSTGRES_USER: alumno
+      POSTGRES_PASSWORD: alumno          # solo es accesible desde tu propio ordenador
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18: el volumen se monta en /var/lib/postgresql (no en .../data)
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alumno -d procesamientoia"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: ${API_IMAGE:-procesamientoia-groq-api:kit}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://alumno:alumno@postgres:5432/procesamientoia
+
+      # --- Groq (REAL: cada pregunta consume cuota de TU cuenta gratuita) ------
+      GROQ_API_KEY: ${GROQ_API_KEY:?Falta GROQ_API_KEY. Copia .env.example a .env y pon tu clave}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      # Plan gratuito: 10 peticiones/min y 8000 tokens/min. 8000 ms = 7,5 peticiones/min.
+      GROQ_INTERVALO_MS: ${GROQ_INTERVALO_MS:-8000}
+      GROQ_REASONING_EFFORT: ${GROQ_REASONING_EFFORT-low}
+      GROQ_MAX_TOKENS: ${GROQ_MAX_TOKENS:-1024}
+      GROQ_MAX_REINTENTOS: ${GROQ_MAX_REINTENTOS:-5}
+      GROQ_ESPERA_MAXIMA_SEGUNDOS: ${GROQ_ESPERA_MAXIMA_SEGUNDOS:-60}
+
+      # --- Ajustes de clase -----------------------------------------------------
+      MAX_PREGUNTAS_CSV: ${MAX_PREGUNTAS_CSV:-10}   # máximo de preguntas por CSV
+      CARGAR_DATOS_DEMO: "true"                     # trabajos de ejemplo ya cargados
+      ADOPCION_ACTIVA: "false"                      # un solo contenedor: no hace falta
+      HABILITAR_DOCS: "true"                        # Swagger en /docs
+      PROCESAMIENTO_NUMERO_TAREAS: "2"
+      WEB_CONCURRENCY: "1"
+
+      # --- Usuarios --------------------------------------------------------------
+      ADMIN_PASSWORD: admin
+      USER_PASSWORD: user
+
+      # --- CORS: puertos habituales de desarrollo -------------------------------
+      CORS_ALLOWED_ORIGINS: >-
+        http://localhost:5173,http://127.0.0.1:5173,
+        http://localhost:3000,http://127.0.0.1:3000,
+        http://localhost:4200,http://127.0.0.1:4200,
+        http://localhost:4173,http://127.0.0.1:4173,
+        http://localhost:8081,http://127.0.0.1:8081
+    healthcheck:
+      # 401 significa "la API responde y pide credenciales": está viva.
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import http.client, sys
+          c = http.client.HTTPConnection("127.0.0.1", 8000, timeout=3)
+          c.request("GET", "/auth/me")
+          sys.exit(0 if c.getresponse().status == 401 else 1)
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+volumes:
+  pg_data:

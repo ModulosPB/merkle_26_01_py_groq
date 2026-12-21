@@ -128,7 +128,7 @@ async def cargar_datos_demo(incluir_en_curso: bool = True) -> bool:
             await anadir(t2, "¿Cómo se valora la fiabilidad de AutoNova?", C, _RESPUESTA_CORTA)
             await anadir(t2, "¿Qué opinan los clientes del servicio posventa?", C, _RESPUESTA_CORTA)
             await anadir(t2, "¿Cómo se percibe el precio de AutoNova?", E,
-                         error="OpenAI HTTP 429 (rate_limit_exceeded): Rate limit reached for model `openai/gpt-oss-120b` in organization `org_xxx` on requests per minute (RPM): Limit 30")
+                         error="OpenAI HTTP 429 (rate_limit_exceeded): Rate limit reached for model `openai/gpt-oss-120b` in organization `org_xxx` on requests per minute (RPM): Limit 10")
             await anadir(t2, "¿Qué modelos de AutoNova son los más valorados?", E,
                          error="OpenAI HTTP 401 (invalid_api_key): Invalid API Key")
 

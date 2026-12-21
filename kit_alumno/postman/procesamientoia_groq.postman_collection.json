@@ -1,0 +1,434 @@
+{
+  "info": {
+    "name": "Procesamiento IA con Groq (kit alumno)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "id",
+      "value": "1"
+    },
+    {
+      "key": "adminUser",
+      "value": "admin"
+    },
+    {
+      "key": "adminPass",
+      "value": "admin"
+    },
+    {
+      "key": "userUser",
+      "value": "user"
+    },
+    {
+      "key": "userPass",
+      "value": "user"
+    }
+  ],
+  "item": [
+    {
+      "name": "Quién soy (admin)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Quién soy (user)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{userUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Importar CSV (admin)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos/importar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos",
+            "importar"
+          ]
+        },
+        "description": "Selecciona el CSV en el campo fichero. Máximo 20 preguntas.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "nombre",
+              "value": "Prueba desde Postman",
+              "type": "text"
+            },
+            {
+              "key": "fichero",
+              "type": "file",
+              "src": "datos/ejemplo_3_preguntas.csv"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Procesar trabajo (admin) - GASTA GROQ",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos/{{id}}/procesar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{id}}",
+            "procesar"
+          ]
+        },
+        "description": "Cambia la variable id. Llama a Groq.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reintentar errores temporales (admin) - GASTA GROQ",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos/{{id}}/reintentar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{id}}",
+            "reintentar"
+          ]
+        },
+        "description": "Solo trabajos FINALIZADO_CON_ERRORES. Reenvía los prompts que fallaron por 429, 5xx o conexión. Cambia la variable id. Llama a Groq.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reintentar TODOS los errores (admin) - GASTA GROQ",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos/{{id}}/reintentar?incluir=todos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{id}}",
+            "reintentar"
+          ],
+          "query": [
+            {
+              "key": "incluir",
+              "value": "todos"
+            }
+          ]
+        },
+        "description": "Reenvía todos los prompts en ERROR, sea cual sea la causa. Llama a Groq.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar trabajos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{userUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ver trabajo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{id}}"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{userUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Prompts del trabajo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos/{{id}}/prompts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{id}}",
+            "prompts"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{userUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Respuestas del trabajo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos/{{id}}/respuestas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{id}}",
+            "respuestas"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{userUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Progreso del trabajo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/trabajos/{{id}}/progreso",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{id}}",
+            "progreso"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{userUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userPass}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
